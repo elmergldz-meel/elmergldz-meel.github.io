@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Mundo de la Electrónica</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" xintegrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Estilos personalizados y configuración de Tailwind -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* light gray */
+            background-image: url("https://www.transparenttextures.com/patterns/white-subtle-grunge.png");
+            background-size: cover;
+            background-position: center;
+            overflow-x: hidden; /* Evita el scroll horizontal */
+        }
+        /* Estilo para la barra de desplazamiento */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* Animación para modales */
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: all 300ms ease-out;
+        }
+        .modal-leave-active {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 300ms ease-in;
+        }
+        /* Estilos para el modo admin */
+        .admin-ui {
+            display: none;
+        }
+        /* Corrección de visibilidad para elementos de administrador */
+        body.admin-mode nav .admin-ui,
+        body.admin-mode .product-card .admin-ui,
+        body.admin-mode section.admin-ui,
+        body.admin-mode .admin-ui-block,
+        body.admin-mode .admin-ui.inline-flex {
+            display: flex; /* Cambiado a flex para centrar íconos */
+        }
+        body.admin-mode section.admin-ui {
+            display: block;
+        }
+        .star-rating .fa-star {
+            cursor: pointer;
+            color: #d1d5db; /* gray-300 */
+        }
+        .star-rating .fa-star.selected,
+        .star-rating:hover .fa-star {
+            color: #f59e0b; /* amber-500 */
+        }
+        .star-rating:hover .fa-star:hover ~ .fa-star {
+            color: #d1d5db; /* Vuelve a gris las estrellas posteriores al hover */
+        }
+        
+        /* --- ESTILOS DE LA NIEVE --- */
+        #snow-container {
+            position: fixed; /* 'fixed' para que se superponga a todo el contenido */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .snow {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            opacity: 0;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+        /* --- FIN ESTILOS DE LA NIEVE --- */
+
+        /* Estilos para notificaciones (Toast) */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease-out;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.success { background-color: #10b981; } /* green-500 */
+        .toast.error { background-color: #ef4444; } /* red-500 */
+        .toast.info { background-color: #3b82f6; } /* blue-500 */
+
+        /* Estilos para la línea de tiempo de seguimiento */
+        #tracking-timeline {
+            position: relative;
+            padding-left: 2.5rem; /* Espacio para la línea y los íconos */
+        }
+        #tracking-timeline::before {
+            content: '';
+            position: absolute;
+            top: 1rem;
+            left: 0.875rem; /* Centrado con el ícono */
+            width: 4px;
+            height: calc(100% - 2rem);
+            background-color: #e5e7eb; /* gray-200 */
+            border-radius: 2px;
+        }
+        .timeline-step {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        .timeline-step:last-child {
+            margin-bottom: 0;
+        }
+        .timeline-icon {
+            position: absolute;
+            left: -2.5rem;
+            top: 0;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #e5e7eb; /* gray-200 */
+            color: #9ca3af; /* gray-400 */
+            font-size: 1.25rem;
+            border: 4px solid white;
+            transition: all 0.3s ease;
+        }
+        .timeline-step.completed .timeline-icon {
+            background-color: #10b981; /* green-500 */
+            color: white;
+        }
+        .timeline-step.active .timeline-icon {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+        }
+
+        /* Estilos del chatbot */
+        #chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            transition: all 0.3s ease-in-out;
+            transform-origin: bottom right;
+        }
+        #chatbot-container.minimized {
+            transform: scale(0.2) translate(150px, 150px);
+            opacity: 0;
+            pointer-events: none;
+        }
+        #chatbot-button {
+            background-color: #ef4444; /* red-500 */
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease-in-out;
+        }
+        #chatbot-button:hover {
+            transform: scale(1.1);
+        }
+        #chatbot-window {
+            width: 350px;
+            height: 450px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #chatbot-header {
+            background-color: #ef4444;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #chatbot-messages {
+            flex-grow: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: #f3f4f6;
+        }
+        .message {
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+        .message.user {
+            background-color: #bfdbfe; /* blue-200 */
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        .message.bot {
+            background-color: #e5e7eb; /* gray-200 */
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+        #chatbot-input-area {
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+        #chatbot-input {
+            flex-grow: 1;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px 12px;
+            outline: none;
+        }
+        #chatbot-send-button {
+            background-color: #ef4444;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            margin-left: 8px;
+            transition: background-color 0.2s;
+        }
+        #chatbot-send-button:hover {
+            background-color: #b91c1c;
+        }
+        #initial-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        #initial-options button {
+            width: 100%;
+            background-color: #fee2e2; /* red-100 */
+            color: #b91c1c; /* red-700 */
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        #initial-options button:hover {
+            background-color: #fca5a5; /* red-300 */
+        }
+        .typing-indicator {
+            display: inline-block;
+            background-color: #e5e7eb;
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin: 0 1px;
+            background-color: #9ca3af;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Contenedor para la animación de nieve -->
+    <div id="snow-container"></div>
+
+    <!-- Contenedor principal -->
+    <div id="app" class="relative">
+
+        <!-- Header -->
+        <header class="bg-white shadow-md sticky top-0 z-40">
+            <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <a href="#" class="text-2xl font-bold text-red-600 flex items-center">
+                        <!-- El robot con el gorrito de Papá Noel -->
+                        <div class="relative mr-2 text-3xl">
+                            <i class="fas fa-robot text-red-600"></i>
+                            <i class="fas fa-hat-santa absolute -top-2 -right-1 text-white text-sm transform -rotate-12" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.2);"></i>
+                        </div>
+                        El Mundo de la Electrónica
+                    </a>
+                    <button id="admin-mode-btn" title="Activar Modo Administrador" class="text-gray-500 hover:text-red-600 transition">
+                        <i class="fas fa-gear text-2xl"></i>
+                    </button>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#home" class="text-gray-600 hover:text-red-600 transition">Inicio</a>
+                    <a href="#products" class="text-gray-600 hover:text-red-600 transition">Productos</a>
+                    <a href="#about-us" class="text-gray-600 hover:text-red-600 transition">Sobre Nosotros</a>
+                    <a href="#comments" class="text-gray-600 hover:text-red-600 transition">Comentarios</a>
+                    <a href="#" id="tracking-button" class="text-gray-600 hover:text-red-600 transition">Seguimiento</a>
+                    <a href="#warehouse" class="text-gray-600 hover:text-red-600 transition admin-ui">Almacén</a>
+                    <a href="#contact" class="text-gray-600 hover:text-red-600 transition">Contacto</a>
+                </div>
+                <button id="cart-button" class="relative text-gray-600 hover:text-red-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-6 py-8">
+            
+            <!-- Hero Section -->
+            <section id="home" class="bg-red-700 rounded-lg shadow-lg text-white p-8 md:p-12 mb-12 flex flex-col md:flex-row items-center relative">
+                <!-- Botón de edición para el modo admin -->
+                <div class="admin-ui-block absolute top-4 right-4 z-10">
+                    <button id="edit-hero-btn" title="Cambiar imagen del hero" class="text-red-300 hover:text-white transition">
+                        <i class="fas fa-edit text-2xl"></i>
+                    </button>
+                </div>
+                <div class="md:w-1/2 mb-8 md:mb-0">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4">¡La magia de la Navidad en tu hogar!</h1>
+                    <p class="text-lg text-red-100 mb-6">Encuentra los regalos perfectos para esta temporada festiva. La mejor tecnología te espera.</p>
+                    <a href="#products" class="bg-green-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-600 transition duration-300 transform hover:scale-105">Ver Regalos</a>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <img id="hero-image" src="https://placehold.co/500x300/4CAF50/ffffff?text=Regalos+Navideños" alt="Regalos navideños" class="rounded-lg shadow-2xl w-full max-w-md">
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products">
+                <h2 class="text-3xl font-bold text-center mb-8">Nuestros Regalos</h2>
+                
+                <!-- Category Filters -->
+                <div id="category-filters" class="flex justify-center flex-wrap gap-2 md:gap-4 mb-8">
+                    <!-- Filtros se insertarán aquí dinámicamente -->
+                </div>
+
+                <!-- Product Grid -->
+                <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                    <!-- Productos se insertarán aquí dinámicamente -->
+                </div>
+            </section>
+            
+            <!-- Warehouse Section (Admin only) -->
+            <section id="warehouse" class="py-12 admin-ui">
+                <div class="container mx-auto px-6 bg-white p-8 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold text-center mb-8">Panel de Administración</h2>
+                    
+                    <!-- Botón para agregar un nuevo producto -->
+                    <button id="add-product-btn" class="w-full px-6 py-3 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition mt-6">
+                        <i class="fas fa-plus mr-2"></i> Agregar Nuevo Producto
+                    </button>
+
+                    <!-- Gestión de Stock -->
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-bold text-center mb-6">Gestión de Stock</h3>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200">
+                            <table class="min-w-full bg-white">
+                                <thead class="bg-gray-800 text-white">
+                                    <tr>
+                                        <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Producto</th>
+                                        <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Categoría</th>
+                                        <th class="text-center py-3 px-4 uppercase font-semibold text-sm">Stock</th>
+                                        <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="warehouse-table-body" class="text-gray-700">
+                                    <!-- Las filas del almacén se insertarán aquí dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Gestión de Pedidos -->
+                    <div class="mt-12">
+                        <h3 class="text-2xl font-bold text-center mb-6">Gestión de Pedidos Activos</h3>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200">
+                            <table class="min-w-full bg-white">
+                                <thead class="bg-gray-800 text-white">
+                                    <tr>
+                                        <th class="text-left py-3 px-4 uppercase font-semibold text-sm">ID Pedido</th>
+                                        <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Cliente</th>
+                                        <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Estado Actual</th>
+                                        <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body" class="text-gray-700">
+                                    <!-- Las filas de pedidos se insertarán aquí -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- About Us Section -->
+            <section id="about-us" class="py-12">
+                <div class="container mx-auto px-6 bg-white p-8 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold text-center mb-8">Sobre Nosotros</h2>
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <div class="md:w-1/2">
+                            <h3 class="text-2xl font-bold text-red-600 mb-4">Un Proyecto de Omnicanalidad</h3>
+                            <p class="mb-4 text-gray-700">
+                                Esta página web es un proyecto académico desarrollado por estudiantes de primer año de la carrera de Logística y Comercio Global, sección "A".
+                            </p>
+                            <p class="mb-4 text-gray-700">
+                                El proyecto se centra en la <strong>omnicanalidad</strong>, una estrategia que busca unificar todos los canales de comunicación y venta para ofrecer una experiencia de cliente integrada y coherente.
+                            </p>
+                            <p class="text-gray-700">
+                                La idea comenzó como un ejercicio para aplicar los conceptos de la logística moderna al comercio electrónico, demostrando cómo una plataforma digital puede complementar y potenciar la operación de una tienda física.
+                            </p>
+                        </div>
+                        <div class="md:w-1/2">
+                            <div class="w-full h-80 bg-gray-200 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-400">
+                                <span class="text-gray-500">Espacio para foto del equipo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-12">
+                        <h4 class="text-xl font-semibold text-center mb-6">Integrantes del Equipo</h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center text-gray-600">
+                            <p>Maria De los Angeles</p>
+                            <p>Elmer Flores</p>
+                            <p>Alexander Barahona</p>
+                            <p>Reynaldo Garcia</p>
+                            <p>Ulises Mejia</p>
+                            <p>Daniel Gonzales</p>
+                            <p>Daniela Santos</p>
+                            <p>Julissa Carolina</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Comments Section -->
+            <section id="comments" class="py-12">
+                <div class="container mx-auto px-6">
+                    <h2 class="text-3xl font-bold text-center mb-8">Experiencias de Nuestros Clientes</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <div class="bg-white p-8 rounded-lg shadow-md">
+                            <h3 class="text-2xl font-bold mb-6">Deja tu Comentario</h3>
+                            <form id="comment-form">
+                                <div class="mb-4">
+                                    <label for="comment-name" class="block text-sm font-medium text-gray-700 mb-1">Tu Nombre</label>
+                                    <input type="text" id="comment-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="comment-text" class="block text-sm font-medium text-gray-700 mb-1">Tu Experiencia</label>
+                                    <textarea id="comment-text" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required></textarea>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Calificación</label>
+                                    <div id="comment-rating" class="star-rating flex items-center text-2xl">
+                                        <i class="fas fa-star" data-value="1"></i>
+                                        <i class="fas fa-star" data-value="2"></i>
+                                        <i class="fas fa-star" data-value="3"></i>
+                                        <i class="fas fa-star" data-value="4"></i>
+                                        <i class="fas fa-star" data-value="5"></i>
+                                        <input type="hidden" id="rating-value" value="0" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full px-6 py-3 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition">Enviar Comentario</button>
+                            </form>
+                        </div>
+                        <div id="comments-list" class="space-y-6">
+                            <!-- Los comentarios se insertarán aquí -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer -->
+        <footer id="contact" class="bg-gray-800 text-white mt-12 pt-12 pb-8">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">Contáctanos</h3>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><i class="fas fa-phone mr-2"></i> (503) 2255-XXXX</li>
+                            <li><i class="fas fa-envelope mr-2"></i> ventas@mundoelectronica.com</li>
+                            <li><i class="fas fa-map-marker-alt mr-2"></i> Calle Principal, San Salvador</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">Asistente Virtual</h3>
+                        <p class="text-gray-400 mb-3">¿Tienes preguntas? Habla con nuestro chatbot.</p>
+                        <a href="https://wa.me/503XXXXXXXX" target="_blank" class="inline-block bg-green-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-600 transition">
+                            <i class="fab fa-whatsapp mr-2"></i> Chatear Ahora
+                        </a>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-4">Nuestras Plataformas</h3>
+                        <p class="text-gray-400 mb-3">Descarga nuestra app y síguenos.</p>
+                        <div class="flex justify-center md:justify-start space-x-4">
+                            <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fab fa-facebook"></i></a>
+                            <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="text-gray-400 hover:text-white text-2xl"><i class="fab fa-google-play"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-500">
+                    <p>&copy; 2024 El Mundo de la Electrónica. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Modals -->
+
+        <!-- Shopping Cart Modal -->
+        <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 flex justify-end hidden z-50">
+            <div id="cart-modal-content" class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col modal-enter">
+                <div class="flex justify-between items-center p-4 border-b">
+                    <h3 class="text-xl font-bold">Carrito de Compras</h3>
+                    <button id="close-cart-button" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+                </div>
+                <div id="cart-items" class="flex-grow p-4 overflow-y-auto"></div>
+                <div class="p-4 border-t bg-gray-50">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-lg font-semibold">Subtotal:</span>
+                        <span id="cart-total" class="text-lg font-bold text-red-600">$0.00</span>
+                    </div>
+                    <button id="checkout-button" class="w-full bg-red-600 text-white font-bold py-3 rounded-lg hover:bg-red-700 transition disabled:bg-gray-400">Proceder al Pago</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Checkout Modal -->
+        <div id="checkout-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+            <div id="checkout-modal-content" class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 modal-enter">
+                <h3 class="text-2xl font-bold mb-6 text-center">Formulario de Pago</h3>
+                <form id="payment-form">
+                    <div class="mb-4">
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label>
+                        <input type="text" id="name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Dirección de Envío</label>
+                        <input type="text" id="address" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                    </div>
+                     <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Método de Pago</label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center p-3 border border-gray-300 rounded-md flex-1 cursor-pointer hover:bg-gray-100">
+                                <input type="radio" name="payment-method" value="debito" class="mr-2" checked> Tarjeta de Débito
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-300 rounded-md flex-1 cursor-pointer hover:bg-gray-100">
+                                <input type="radio" name="payment-method" value="credito" class="mr-2"> Tarjeta de Crédito
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label for="card-number" class="block text-sm font-medium text-gray-700 mb-1">Información de la Tarjeta</label>
+                        <div class="p-3 border border-gray-300 rounded-md bg-gray-50">
+                            <p class="text-sm text-gray-500">Esto es una simulación. No ingrese datos reales.</p>
+                            <input type="text" id="card-number" placeholder="1234 5678 9101 1121" class="w-full mt-2 px-3 py-2 border border-gray-200 rounded-md" required>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-4">
+                        <button type="button" id="cancel-checkout-button" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">Cancelar</button>
+                        <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Confirmar Compra</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit Product Modal -->
+        <div id="edit-product-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+            <div id="edit-product-modal-content" class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 modal-enter">
+                <h3 class="text-2xl font-bold mb-6 text-center">Editar Producto</h3>
+                <form id="edit-product-form">
+                    <input type="hidden" id="edit-product-id">
+                    <div class="mb-4">
+                        <label for="edit-image-url" class="block text-sm font-medium text-gray-700 mb-1">URL de la Imagen</label>
+                        <input type="url" id="edit-image-url" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="edit-barcode" class="block text-sm font-medium text-gray-700 mb-1">Código de Barras</label>
+                        <input type="text" id="edit-barcode" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                    </div>
+                    <div class="flex justify-end gap-4">
+                        <button type="button" id="cancel-edit-button" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">Cancelar</button>
+                        <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Tracking Modal -->
+        <div id="tracking-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+            <div id="tracking-modal-content" class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 modal-enter">
+                <h3 class="text-2xl font-bold mb-6 text-center">Seguimiento de Pedido</h3>
+                <form id="tracking-form" class="mb-6">
+                    <div class="flex gap-2">
+                        <input type="text" id="order-id" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Ingresa tu número de pedido" required>
+                        <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Rastrear</button>
+                    </div>
+                </form>
+                
+                <!-- Contenedor del estado de seguimiento -->
+                <div id="tracking-status-container" class="min-h-[250px] bg-gray-50 p-4 rounded-md border hidden">
+                    <p id="tracking-placeholder" class="text-gray-500 text-center">Ingresa un número de pedido para ver su estado.</p>
+                    <div id="tracking-details" class="hidden">
+                        <h4 class="font-bold text-lg mb-4">Estado del Pedido: <span id="tracking-order-id" class="text-red-600"></span></h4>
+                        <div id="tracking-timeline">
+                            <!-- Los pasos de la línea de tiempo se generan aquí -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end mt-6">
+                    <button type="button" id="cancel-tracking-button" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">Cerrar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Confirmation Modal -->
+        <div id="order-confirmation-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+            <div id="order-confirmation-modal-content" class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 text-center modal-enter">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+                    <i class="fas fa-check text-green-600 text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">¡Compra Exitosa!</h3>
+                <p class="text-gray-600 mb-4">Gracias por tu compra. Tu pedido está siendo procesado.</p>
+                <div class="bg-gray-100 p-3 rounded-md mb-6">
+                    <p class="text-sm text-gray-500">Tu número de pedido es:</p>
+                    <p id="confirmed-order-id" class="text-lg font-bold text-red-600 tracking-wider cursor-pointer" title="Copiar al portapapeles"></p>
+                </div>
+                <button id="close-confirmation-button" class="w-full px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Entendido</button>
+            </div>
+        </div>
+
+        <!-- NEW: Modal para agregar un nuevo producto -->
+        <div id="add-product-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+            <div id="add-product-modal-content" class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 modal-enter">
+                <h3 class="text-2xl font-bold mb-6 text-center">Agregar Nuevo Producto</h3>
+                <form id="add-product-form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="new-product-name" class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+                            <input type="text" id="new-product-name" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                        </div>
+                        <div>
+                            <label for="new-product-category" class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+                            <input type="text" id="new-product-category" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                        </div>
+                        <div>
+                            <label for="new-product-price" class="block text-sm font-medium text-gray-700 mb-1">Precio</label>
+                            <input type="number" id="new-product-price" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                        </div>
+                        <div>
+                            <label for="new-product-stock" class="block text-sm font-medium text-gray-700 mb-1">Stock</label>
+                            <input type="number" id="new-product-stock" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="new-product-image" class="block text-sm font-medium text-gray-700 mb-1">URL de la Imagen</label>
+                        <input type="url" id="new-product-image" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="new-product-barcode" class="block text-sm font-medium text-gray-700 mb-1">Código de Barras</label>
+                        <input type="text" id="new-product-barcode" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div class="flex justify-end gap-4">
+                        <button type="button" id="cancel-add-button" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">Cancelar</button>
+                        <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Agregar Producto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- NEW: Modal para editar la imagen del hero -->
+        <div id="edit-hero-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+            <div id="edit-hero-modal-content" class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 modal-enter">
+                <h3 class="text-2xl font-bold mb-6 text-center">Cambiar Imagen Principal</h3>
+                <form id="edit-hero-form">
+                    <div class="mb-4">
+                        <label for="hero-image-url" class="block text-sm font-medium text-gray-700 mb-1">URL de la Nueva Imagen</label>
+                        <input type="url" id="hero-image-url" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                    </div>
+                    <div class="flex justify-end gap-4">
+                        <button type="button" id="cancel-edit-hero-button" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">Cancelar</button>
+                        <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Contenedor para notificaciones -->
+    <div id="toast-container"></div>
+    
+    <!-- Contenedor del chatbot -->
+    <div id="chatbot-container" class="minimized">
+        <!-- Botón para abrir/cerrar -->
+        <div id="chatbot-button" class="mb-4">
+            <i id="chatbot-icon" class="fas fa-robot text-3xl transition-transform transform"></i>
+        </div>
+        <!-- Ventana del chat -->
+        <div id="chatbot-window" class="hidden">
+            <div id="chatbot-header">
+                <h4 class="font-bold">RoboAyuda</h4>
+                <button id="close-chatbot-button" class="text-white hover:text-gray-200 text-xl">&times;</button>
+            </div>
+            <div id="chatbot-messages">
+                <!-- Los mensajes se insertarán aquí -->
+            </div>
+            <div id="chatbot-input-area">
+                <input type="text" id="chatbot-input" placeholder="Escribe un mensaje..." autocomplete="off">
+                <button id="chatbot-send-button"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CÓDIGO DE LA NIEVE ---
+            const snowContainer = document.getElementById('snow-container');
+            const flakes = [];
+            let intervalId;
+
+            function createSnowflake() {
+                const flake = document.createElement('div');
+                flake.className = 'snow';
+                flake.style.left = `${Math.random() * 100}vw`;
+                flake.style.width = `${Math.random() * 5 + 2}px`;
+                flake.style.height = flake.style.width;
+                flake.style.animationDuration = `${Math.random() * 10 + 5}s`;
+                flake.style.animationDelay = `-${Math.random() * 5}s`;
+                snowContainer.appendChild(flake);
+                flakes.push(flake);
+            }
+
+            function startSnow() {
+                if (intervalId) return;
+                intervalId = setInterval(createSnowflake, 100);
+            }
+
+            function cleanupSnowflakes() {
+                flakes.forEach(flake => {
+                    if (flake.getBoundingClientRect().top > window.innerHeight) {
+                        flake.remove();
+                    }
+                });
+            }
+            
+            // Inicia la animación de nieve
+            startSnow();
+            setInterval(cleanupSnowflakes, 2000);
+
+            // --- FIN CÓDIGO DE LA NIEVE ---
+
+            // --- DATOS INICIALES DE LA APLICACIÓN ---
+            const initialProducts = [
+                { id: 1, name: 'Smart TV 4K 55"', category: 'Televisores', price: 499.99, image: 'https://placehold.co/400x300/4CAF50/ffffff?text=Smart+TV', barcode: '7401234567890', stock: 15 },
+                { id: 2, name: 'Laptop Gamer Pro', category: 'Computadoras', price: 1299.99, image: 'https://placehold.co/400x300/EF5350/ffffff?text=Laptop', barcode: '7402345678901', stock: 8 },
+                { id: 3, name: 'Smartphone X100', category: 'Celulares', price: 799.50, image: 'https://placehold.co/400x300/FFC107/ffffff?text=Celular', barcode: '7403456789012', stock: 25 },
+                { id: 4, name: 'Audífonos Inalámbricos', category: 'Audio', price: 149.00, image: 'https://placehold.co/400x300/2196F3/ffffff?text=Audífonos', barcode: '7404567890123', stock: 40 },
+                { id: 5, name: 'Televisor QLED 65"', category: 'Televisores', price: 899.99, image: 'https://placehold.co/400x300/4CAF50/ffffff?text=TV+QLED', barcode: '7405678901234', stock: 12 },
+                { id: 6, name: 'Ultrabook Slim', category: 'Computadoras', price: 950.00, image: 'https://placehold.co/400x300/EF5350/ffffff?text=Ultrabook', barcode: '7406789012345', stock: 18 },
+                { id: 7, name: 'Celular Plegable Z', category: 'Celulares', price: 1599.00, image: 'https://placehold.co/400x300/FFC107/ffffff?text=Celular+Z', barcode: '7407890123456', stock: 5 },
+                { id: 8, name: 'Barra de Sonido 5.1', category: 'Audio', price: 299.99, image: 'https://placehold.co/400x300/2196F3/ffffff?text=Soundbar', barcode: '7408901234567', stock: 22 },
+                { id: 9, name: 'PC de Escritorio Avanzada', category: 'Computadoras', price: 1499.00, image: 'https://placehold.co/400x300/424242/ffffff?text=PC+Desktop', barcode: '7409012345678', stock: 10 },
+            ];
+            
+            const initialComments = [
+                { name: 'Ana Sofía', rating: 5, text: '¡Excelente servicio al cliente y entrega súper rápida! Mi nuevo televisor se ve increíble. Altamente recomendado.'},
+                { name: 'Carlos Jiménez', rating: 4, text: 'Buena variedad de productos. Encontré la laptop que buscaba a un buen precio. El proceso de compra fue sencillo.'},
+            ];
+
+            // --- ESTADO DE LA APLICACIÓN ---
+            let products = initialProducts;
+            let comments = initialComments;
+            let cart = [];
+            let orders = [];
+            let isAdminMode = false;
+            let currentFilter = 'all';
+
+            // --- SELECTORES DE ELEMENTOS ---
+            const body = document.body;
+            const adminModeBtn = document.getElementById('admin-mode-btn');
+            const productGrid = document.getElementById('product-grid');
+            const categoryFilters = document.getElementById('category-filters');
+            const cartButton = document.getElementById('cart-button');
+            const cartCountSpan = document.getElementById('cart-count');
+            const cartModal = document.getElementById('cart-modal');
+            const closeCartButton = document.getElementById('close-cart-button');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalSpan = document.getElementById('cart-total');
+            const checkoutButton = document.getElementById('checkout-button');
+            const checkoutModal = document.getElementById('checkout-modal');
+            const paymentForm = document.getElementById('payment-form');
+            const cancelCheckoutButton = document.getElementById('cancel-checkout-button');
+            const warehouseTableBody = document.getElementById('warehouse-table-body');
+            const ordersTableBody = document.getElementById('orders-table-body');
+            const editProductModal = document.getElementById('edit-product-modal');
+            const editProductForm = document.getElementById('edit-product-form');
+            const editProductIdInput = document.getElementById('edit-product-id');
+            const editImageUrlInput = document.getElementById('edit-image-url');
+            const editBarcodeInput = document.getElementById('edit-barcode');
+            const cancelEditButton = document.getElementById('cancel-edit-button');
+            const commentsList = document.getElementById('comments-list');
+            const commentForm = document.getElementById('comment-form');
+            const commentRatingContainer = document.getElementById('comment-rating');
+            const ratingValueInput = document.getElementById('rating-value');
+            const trackingButton = document.getElementById('tracking-button');
+            const trackingModal = document.getElementById('tracking-modal');
+            const trackingForm = document.getElementById('tracking-form');
+            const trackingStatusContainer = document.getElementById('tracking-status-container');
+            const trackingDetails = document.getElementById('tracking-details');
+            const trackingOrderIdSpan = document.getElementById('tracking-order-id');
+            const trackingTimeline = document.getElementById('tracking-timeline');
+            const cancelTrackingButton = document.getElementById('cancel-tracking-button');
+            const confirmationModal = document.getElementById('order-confirmation-modal');
+            const confirmedOrderId = document.getElementById('confirmed-order-id');
+            const closeConfirmationButton = document.getElementById('close-confirmation-button');
+            
+            // Selectores para la nueva funcionalidad
+            const addProductBtn = document.getElementById('add-product-btn');
+            const addProductModal = document.getElementById('add-product-modal');
+            const cancelAddButton = document.getElementById('cancel-add-button');
+            const addProductForm = document.getElementById('add-product-form');
+            const editHeroBtn = document.getElementById('edit-hero-btn');
+            const editHeroModal = document.getElementById('edit-hero-modal');
+            const cancelEditHeroButton = document.getElementById('cancel-edit-hero-button');
+            const editHeroForm = document.getElementById('edit-hero-form');
+            const heroImage = document.getElementById('hero-image');
+
+            // Selectores del chatbot
+            const chatbotContainer = document.getElementById('chatbot-container');
+            const chatbotButton = document.getElementById('chatbot-button');
+            const chatbotIcon = document.getElementById('chatbot-icon');
+            const chatbotWindow = document.getElementById('chatbot-window');
+            const closeChatbotButton = document.getElementById('close-chatbot-button');
+            const chatbotMessages = document.getElementById('chatbot-messages');
+            const chatbotInput = document.getElementById('chatbot-input');
+            const chatbotSendButton = document.getElementById('chatbot-send-button');
+
+            // --- UTILITIES ---
+            function formatPrice(price) {
+                return `$${price.toFixed(2)}`;
+            }
+
+            function showModal(modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => modal.querySelector('div').classList.add('modal-enter-active'), 10);
+            }
+
+            function hideModal(modal) {
+                const modalContent = modal.querySelector('div');
+                modalContent.classList.remove('modal-enter-active');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+            
+            function showToast(message, type = 'info') {
+                const toastContainer = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+                setTimeout(() => toast.classList.add('show'), 10);
+
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            // --- FUNCIONES DE RENDERIZADO ---
+            function renderProductCard(product) {
+                const isInCart = cart.some(item => item.id === product.id);
+                const buttonText = isInCart ? 'En el Carrito' : 'Agregar al Carrito';
+                const buttonClass = isInCart ? 'bg-gray-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700';
+
+                const card = document.createElement('div');
+                card.className = 'product-card bg-white rounded-lg shadow-md p-4 transition-transform transform hover:scale-105 relative overflow-hidden';
+                card.innerHTML = `
+                    <div class="admin-ui inline-flex absolute top-2 right-2 space-x-2 z-10">
+                        <button class="edit-product-btn text-red-500 hover:text-red-700 transition" data-product-id="${product.id}" title="Editar Producto"><i class="fas fa-edit"></i></button>
+                        <button class="delete-product-btn text-red-500 hover:text-red-700 transition ml-2" data-product-id="${product.id}" title="Eliminar Producto"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover rounded-md mb-4">
+                    <h3 class="text-xl font-bold mb-2">${product.name}</h3>
+                    <p class="text-gray-500 text-sm mb-2">${product.category}</p>
+                    <p class="text-2xl font-bold text-red-600 mb-4">${formatPrice(product.price)}</p>
+                    <p class="text-gray-600 text-sm mb-2 admin-ui">Código: ${product.barcode}</p>
+                    <p class="text-gray-600 text-sm mb-4">Stock: <span class="font-semibold text-red-600">${product.stock}</span></p>
+                    <button class="add-to-cart-btn w-full text-white font-bold py-2 px-4 rounded-lg transition ${buttonClass}" data-product-id="${product.id}" ${isInCart ? 'disabled' : ''}>
+                        <i class="fas fa-shopping-cart mr-2"></i> ${buttonText}
+                    </button>
+                `;
+
+                // Agrega listener para el botón de editar
+                const editButton = card.querySelector('.edit-product-btn');
+                editButton.addEventListener('click', () => {
+                    const productId = parseInt(editButton.dataset.productId);
+                    const productToEdit = products.find(p => p.id === productId);
+                    if (productToEdit) {
+                        editProductIdInput.value = productToEdit.id;
+                        editImageUrlInput.value = productToEdit.image;
+                        editBarcodeInput.value = productToEdit.barcode;
+                        showModal(editProductModal);
+                    }
+                });
+
+                // Agrega listener para el botón de eliminar
+                const deleteButton = card.querySelector('.delete-product-btn');
+                deleteButton.addEventListener('click', () => {
+                    const productId = parseInt(deleteButton.dataset.productId);
+                    deleteProduct(productId);
+                });
+
+                // Agrega listener para el botón de agregar al carrito
+                const addToCartBtn = card.querySelector('.add-to-cart-btn');
+                addToCartBtn.addEventListener('click', () => {
+                    const productId = parseInt(addToCartBtn.dataset.productId);
+                    addToCart(productId);
+                });
+
+                return card;
+            }
+
+            function renderProducts() {
+                productGrid.innerHTML = '';
+                const filteredProducts = products.filter(p => currentFilter === 'all' || p.category === currentFilter);
+                filteredProducts.forEach(product => {
+                    productGrid.appendChild(renderProductCard(product));
+                });
+            }
+
+            function renderFilters() {
+                const categories = ['all', ...new Set(initialProducts.map(p => p.category))];
+                categoryFilters.innerHTML = '';
+                categories.forEach(category => {
+                    const button = document.createElement('button');
+                    button.textContent = category === 'all' ? 'Todos' : category;
+                    button.className = `px-4 py-2 rounded-full font-semibold transition ${currentFilter === category ? 'bg-red-600 text-white shadow-md' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`;
+                    button.addEventListener('click', () => {
+                        currentFilter = category;
+                        renderFilters();
+                        renderProducts();
+                    });
+                    categoryFilters.appendChild(button);
+                });
+            }
+
+            // Función para renderizar los comentarios
+            function renderComments() {
+                commentsList.innerHTML = '';
+                comments.forEach(comment => {
+                    const commentCard = document.createElement('div');
+                    commentCard.className = 'bg-white p-6 rounded-lg shadow-md';
+                    
+                    let stars = '';
+                    for (let i = 1; i <= 5; i++) {
+                        stars += `<i class="fas fa-star ${i <= comment.rating ? 'text-amber-400' : 'text-gray-300'}"></i>`;
+                    }
+                    
+                    commentCard.innerHTML = `
+                        <div class="flex items-center mb-2">
+                            <h4 class="font-bold text-lg text-gray-800 mr-2">${comment.name}</h4>
+                            <div class="text-sm">
+                                ${stars}
+                            </div>
+                        </div>
+                        <p class="text-gray-600 italic">"${comment.text}"</p>
+                    `;
+                    commentsList.appendChild(commentCard);
+                });
+            }
+
+            // Función para renderizar la tabla de productos del almacén
+            function renderWarehouseTable() {
+                warehouseTableBody.innerHTML = '';
+                products.forEach(product => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b hover:bg-gray-50';
+                    row.innerHTML = `
+                        <td class="py-3 px-4 text-sm font-medium">${product.name}</td>
+                        <td class="py-3 px-4 text-sm text-gray-500">${product.category}</td>
+                        <td class="py-3 px-4 text-center text-sm font-semibold">${product.stock}</td>
+                        <td class="py-3 px-4 text-sm">
+                            <button class="edit-product-btn text-red-500 hover:text-red-700 transition" data-product-id="${product.id}" title="Editar"><i class="fas fa-edit"></i></button>
+                            <button class="delete-product-btn text-red-500 hover:text-red-700 transition ml-2" data-product-id="${product.id}" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    `;
+                    warehouseTableBody.appendChild(row);
+                });
+            }
+            
+            // Función para renderizar la tabla de pedidos
+            function renderOrdersTable() {
+                ordersTableBody.innerHTML = '';
+                orders.forEach(order => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b hover:bg-gray-50';
+                    const statusColorClass = getStatusColor(order.status);
+                    row.innerHTML = `
+                        <td class="py-3 px-4 text-sm font-semibold">${order.id}</td>
+                        <td class="py-3 px-4 text-sm text-gray-600">${order.customerName}</td>
+                        <td class="py-3 px-4 text-sm">
+                            <span class="px-2 py-1 text-xs font-bold rounded-full ${statusColorClass}">${order.status}</span>
+                        </td>
+                        <td class="py-3 px-4 text-sm">
+                            <select class="status-select bg-white border border-gray-300 rounded-md py-1 px-2" data-order-id="${order.id}">
+                                <option value="Pendiente" ${order.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                                <option value="Enviado" ${order.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
+                                <option value="Entregado" ${order.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
+                            </select>
+                        </td>
+                    `;
+                    ordersTableBody.appendChild(row);
+
+                    row.querySelector('.status-select').addEventListener('change', (e) => {
+                        const newStatus = e.target.value;
+                        const orderId = e.target.dataset.orderId;
+                        updateOrderStatus(orderId, newStatus);
+                    });
+                });
+            }
+
+            function renderCart() {
+                cartItemsContainer.innerHTML = '';
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-center text-gray-500">Tu carrito está vacío.</p>';
+                    checkoutButton.disabled = true;
+                } else {
+                    checkoutButton.disabled = false;
+                    cart.forEach(item => {
+                        const cartItem = document.createElement('div');
+                        cartItem.className = 'flex items-center gap-4 mb-4';
+                        cartItem.innerHTML = `
+                            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-md">
+                            <div class="flex-grow">
+                                <p class="font-semibold">${item.name}</p>
+                                <p class="text-gray-600 text-sm">${formatPrice(item.price)} x ${item.quantity}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button class="update-quantity-btn w-8 h-8 rounded-full bg-gray-200 text-gray-800 hover:bg-gray-300 transition" data-product-id="${item.id}" data-action="decrease">-</button>
+                                <span class="font-bold">${item.quantity}</span>
+                                <button class="update-quantity-btn w-8 h-8 rounded-full bg-gray-200 text-gray-800 hover:bg-gray-300 transition" data-product-id="${item.id}" data-action="increase">+</button>
+                            </div>
+                            <button class="remove-from-cart-btn text-red-500 hover:text-red-700 transition" data-product-id="${item.id}">&times;</button>
+                        `;
+                        cartItemsContainer.appendChild(cartItem);
+                    });
+                }
+                updateCartTotal();
+            }
+
+            function updateCartUI() {
+                cartCountSpan.textContent = cart.reduce((total, item) => total + item.quantity, 0);
+                renderCart();
+                renderProducts();
+            }
+
+            function updateCartTotal() {
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                cartTotalSpan.textContent = formatPrice(total);
+            }
+
+            function placeOrder(customerName) {
+                if (cart.length === 0) return;
+                const newOrder = {
+                    id: crypto.randomUUID().slice(0, 8).toUpperCase(),
+                    customerName: customerName,
+                    items: [...cart],
+                    status: 'Pendiente',
+                    date: new Date().toISOString()
+                };
+                orders.push(newOrder);
+                cart = [];
+                updateCartUI();
+                renderOrdersTable();
+                showModal(confirmationModal);
+                confirmedOrderId.textContent = newOrder.id;
+            }
+
+            function updateOrderStatus(orderId, newStatus) {
+                const order = orders.find(o => o.id === orderId);
+                if (order) {
+                    order.status = newStatus;
+                    renderOrdersTable();
+                    showToast(`Estado del pedido ${orderId} actualizado a ${newStatus}`, 'success');
+                }
+            }
+            
+            function getStatusColor(status) {
+                switch(status) {
+                    case 'Pendiente': return 'bg-yellow-200 text-yellow-800';
+                    case 'Enviado': return 'bg-red-200 text-red-800';
+                    case 'Entregado': return 'bg-green-200 text-green-800';
+                    default: return 'bg-gray-200 text-gray-800';
+                }
+            }
+
+            function getTimelineIcon(status) {
+                switch(status) {
+                    case 'Pendiente': return 'fa-boxes-packing';
+                    case 'Enviado': return 'fa-truck-fast';
+                    case 'Entregado': return 'fa-handshake';
+                    default: return 'fa-question';
+                }
+            }
+
+            function getTimelineText(status) {
+                switch(status) {
+                    case 'Pendiente': return 'Tu pedido ha sido recibido y está siendo preparado para el envío.';
+                    case 'Enviado': return '¡Tu pedido va en camino! Puedes esperar su entrega pronto.';
+                    case 'Entregado': return 'Tu pedido ha sido entregado. ¡Disfruta tu compra!';
+                    default: return 'Estado no disponible.';
+                }
+            }
+
+            function renderTrackingTimeline(order) {
+                trackingTimeline.innerHTML = '';
+                if (!order) {
+                    trackingStatusContainer.classList.remove('hidden');
+                    trackingDetails.classList.add('hidden');
+                    document.getElementById('tracking-placeholder').classList.remove('hidden');
+                    return;
+                }
+                document.getElementById('tracking-placeholder').classList.add('hidden');
+                trackingDetails.classList.remove('hidden');
+                trackingOrderIdSpan.textContent = order.id;
+
+                const statusSteps = ['Pendiente', 'Enviado', 'Entregado'];
+                const currentStatusIndex = statusSteps.indexOf(order.status);
+
+                statusSteps.forEach((step, index) => {
+                    const stepDiv = document.createElement('div');
+                    const isCompleted = index <= currentStatusIndex;
+                    const isActive = index === currentStatusIndex;
+                    stepDiv.className = `timeline-step ${isCompleted ? 'completed' : ''} ${isActive ? 'active' : ''}`;
+                    stepDiv.innerHTML = `
+                        <div class="timeline-icon">
+                            <i class="fas ${getTimelineIcon(step)}"></i>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-lg shadow-sm">
+                            <p class="font-semibold">${step}</p>
+                            <p class="text-sm text-gray-500">${getTimelineText(step)}</p>
+                        </div>
+                    `;
+                    trackingTimeline.appendChild(stepDiv);
+                });
+            }
+            
+            // Función para agregar un producto al carrito
+            function addToCart(productId) {
+                const product = products.find(p => p.id === productId);
+                if (product && product.stock > 0) {
+                    const cartItem = cart.find(item => item.id === productId);
+                    if (cartItem) {
+                        cartItem.quantity++;
+                    } else {
+                        cart.push({ ...product, quantity: 1 });
+                    }
+                    product.stock--; // Disminuye el stock
+                    showToast(`${product.name} agregado al carrito`, 'success');
+                    updateCartUI();
+                } else {
+                    showToast('No hay más stock disponible para este producto.', 'error');
+                }
+            }
+
+            // Función para quitar un producto del carrito
+            function removeFromCart(productId) {
+                const itemIndex = cart.findIndex(item => item.id === productId);
+                if (itemIndex > -1) {
+                    const item = cart[itemIndex];
+                    const product = products.find(p => p.id === productId);
+                    if (product) {
+                        product.stock += item.quantity;
+                    }
+                    cart.splice(itemIndex, 1);
+                    showToast(`${item.name} eliminado del carrito`, 'info');
+                    updateCartUI();
+                }
+            }
+
+            // Función para actualizar la cantidad de un producto en el carrito
+            function updateQuantity(productId, action) {
+                const cartItem = cart.find(item => item.id === productId);
+                const product = products.find(p => p.id === productId);
+
+                if (!cartItem || !product) return;
+
+                if (action === 'increase') {
+                    if (product.stock > 0) {
+                        cartItem.quantity++;
+                        product.stock--;
+                    } else {
+                        showToast('No hay más stock disponible.', 'error');
+                    }
+                } else if (action === 'decrease') {
+                    if (cartItem.quantity > 1) {
+                        cartItem.quantity--;
+                        product.stock++;
+                    } else {
+                        removeFromCart(productId);
+                    }
+                }
+                updateCartUI();
+            }
+
+            // NEW: Funciones para la gestión de productos
+            function generateProductId() {
+                // Función para generar un ID simple y único
+                return Math.max(0, ...products.map(p => p.id)) + 1;
+            }
+
+            function addNewProduct(productData) {
+                const newId = generateProductId();
+                const newProduct = {
+                    id: newId,
+                    name: productData.name,
+                    category: productData.category,
+                    price: parseFloat(productData.price),
+                    image: productData.image,
+                    barcode: productData.barcode,
+                    stock: parseInt(productData.stock)
+                };
+                products.push(newProduct);
+                showToast(`Producto "${newProduct.name}" agregado con éxito.`, 'success');
+                renderProducts();
+                renderWarehouseTable();
+            }
+
+            function editProduct(productId, updates) {
+                const productIndex = products.findIndex(p => p.id === productId);
+                if (productIndex !== -1) {
+                    products[productIndex].image = updates.imageUrl;
+                    products[productIndex].barcode = updates.barcode;
+                    showToast('Producto actualizado con éxito.', 'success');
+                    renderProducts();
+                    renderWarehouseTable();
+                } else {
+                    showToast('Error: Producto no encontrado.', 'error');
+                }
+            }
+
+            function deleteProduct(productId) {
+                const productIndex = products.findIndex(p => p.id === productId);
+                if (productIndex !== -1) {
+                    const productName = products[productIndex].name;
+                    products.splice(productIndex, 1);
+                    showToast(`Producto "${productName}" eliminado.`, 'info');
+                    renderProducts();
+                    renderWarehouseTable();
+                }
+            }
+
+            // --- EVENT LISTENERS ---
+            adminModeBtn.addEventListener('click', () => {
+                isAdminMode = !isAdminMode;
+                body.classList.toggle('admin-mode', isAdminMode);
+                showToast(`Modo administrador ${isAdminMode ? 'activado' : 'desactivado'}`, 'info');
+                // Re-renderizar las tablas del admin para reflejar los cambios de stock si se hicieron compras
+                if (isAdminMode) {
+                    renderWarehouseTable();
+                    renderOrdersTable();
+                }
+            });
+
+            cartButton.addEventListener('click', () => showModal(cartModal));
+            closeCartButton.addEventListener('click', () => hideModal(cartModal));
+
+            document.addEventListener('click', (e) => {
+                if (e.target.classList.contains('remove-from-cart-btn')) {
+                    const productId = parseInt(e.target.dataset.productId);
+                    removeFromCart(productId);
+                }
+                if (e.target.classList.contains('update-quantity-btn')) {
+                    const productId = parseInt(e.target.dataset.productId);
+                    const action = e.target.dataset.action;
+                    updateQuantity(productId, action);
+                }
+            });
+
+            checkoutButton.addEventListener('click', () => {
+                hideModal(cartModal);
+                showModal(checkoutModal);
+            });
+            cancelCheckoutButton.addEventListener('click', () => hideModal(checkoutModal));
+
+            paymentForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const customerName = document.getElementById('name').value;
+                placeOrder(customerName);
+                hideModal(checkoutModal);
+                paymentForm.reset();
+            });
+
+            editProductForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const productId = parseInt(editProductIdInput.value);
+                const updates = {
+                    imageUrl: editImageUrlInput.value,
+                    barcode: editBarcodeInput.value
+                };
+                editProduct(productId, updates);
+                hideModal(editProductModal);
+            });
+            cancelEditButton.addEventListener('click', () => hideModal(editProductModal));
+
+            commentRatingContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('fa-star')) {
+                    const rating = e.target.dataset.value;
+                    ratingValueInput.value = rating;
+                    commentRatingContainer.querySelectorAll('.fa-star').forEach(star => {
+                        star.classList.remove('selected');
+                        if (star.dataset.value <= rating) {
+                            star.classList.add('selected');
+                        }
+                    });
+                }
+            });
+
+            commentForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('comment-name').value;
+                const text = document.getElementById('comment-text').value;
+                const rating = parseInt(ratingValueInput.value);
+
+                if (rating === 0) {
+                    showToast('Por favor, selecciona una calificación.', 'error');
+                    return;
+                }
+
+                comments.push({ name, text, rating });
+                showToast('Gracias por tu comentario!', 'success');
+                commentForm.reset();
+                ratingValueInput.value = '0';
+                commentRatingContainer.querySelectorAll('.fa-star').forEach(star => star.classList.remove('selected'));
+                renderComments();
+            });
+
+            trackingButton.addEventListener('click', () => {
+                showModal(trackingModal);
+                renderTrackingTimeline(null); // Ocultar detalles hasta que se busque un pedido
+            });
+            cancelTrackingButton.addEventListener('click', () => hideModal(trackingModal));
+
+            trackingForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const orderId = document.getElementById('order-id').value.toUpperCase();
+                const order = orders.find(o => o.id === orderId);
+                if (order) {
+                    renderTrackingTimeline(order);
+                } else {
+                    showToast('Número de pedido no encontrado.', 'error');
+                    renderTrackingTimeline(null);
+                }
+            });
+
+            confirmedOrderId.addEventListener('click', () => {
+                const orderId = confirmedOrderId.textContent;
+                navigator.clipboard.writeText(orderId).then(() => {
+                    showToast('Número de pedido copiado', 'info');
+                }).catch(err => {
+                    showToast('Error al copiar el número de pedido', 'error');
+                });
+            });
+
+            closeConfirmationButton.addEventListener('click', () => hideModal(confirmationModal));
+
+            // NEW: Event listeners para la nueva funcionalidad
+            addProductBtn.addEventListener('click', () => showModal(addProductModal));
+            cancelAddButton.addEventListener('click', () => hideModal(addProductModal));
+            editHeroBtn.addEventListener('click', () => showModal(editHeroModal));
+            cancelEditHeroButton.addEventListener('click', () => hideModal(editHeroModal));
+            
+            addProductForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const newProductData = {
+                    name: formData.get('new-product-name'),
+                    category: formData.get('new-product-category'),
+                    price: formData.get('new-product-price'),
+                    stock: formData.get('new-product-stock'),
+                    image: formData.get('new-product-image'),
+                    barcode: formData.get('new-product-barcode')
+                };
+                // Obtener los valores de los inputs por ID, ya que FormData no funciona con los IDs
+                const name = document.getElementById('new-product-name').value;
+                const category = document.getElementById('new-product-category').value;
+                const price = document.getElementById('new-product-price').value;
+                const stock = document.getElementById('new-product-stock').value;
+                const image = document.getElementById('new-product-image').value;
+                const barcode = document.getElementById('new-product-barcode').value;
+
+                addNewProduct({ name, category, price, stock, image, barcode });
+                hideModal(addProductModal);
+                addProductForm.reset();
+            });
+
+            editHeroForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newImageUrl = document.getElementById('hero-image-url').value;
+                heroImage.src = newImageUrl;
+                showToast('Imagen principal actualizada con éxito.', 'success');
+                hideModal(editHeroModal);
+                editHeroForm.reset();
+            });
+
+            // --- CÓDIGO DEL CHATBOT ---
+            const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=";
+            const API_KEY = ""; // La clave de API se inyectará en tiempo de ejecución.
+
+            let chatHistory = [];
+            let isTyping = false;
+
+            // Muestra u oculta la ventana del chatbot
+            function toggleChatbot() {
+                chatbotContainer.classList.toggle('minimized');
+                if (chatbotContainer.classList.contains('minimized')) {
+                    chatbotWindow.classList.add('hidden');
+                    chatbotIcon.classList.remove('fa-xmark');
+                    chatbotIcon.classList.add('fa-robot');
+                } else {
+                    chatbotWindow.classList.remove('hidden');
+                    chatbotIcon.classList.remove('fa-robot');
+                    chatbotIcon.classList.add('fa-xmark');
+                    scrollToBottom();
+                }
+            }
+            
+            // Renderiza un mensaje en la ventana del chat
+            function renderMessage(message, type) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message', type);
+                // Si el mensaje tiene saltos de línea, los convierte a <br>
+                messageElement.innerHTML = message.replace(/\n/g, '<br>');
+                chatbotMessages.appendChild(messageElement);
+                scrollToBottom();
+            }
+
+            // Desplaza el chat hasta el final
+            function scrollToBottom() {
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            }
+
+            // Muestra el indicador de "escribiendo..."
+            function showTypingIndicator() {
+                if (isTyping) return;
+                const indicator = document.createElement('div');
+                indicator.className = 'message bot typing-indicator';
+                indicator.innerHTML = '<span></span><span></span><span></span>';
+                indicator.id = 'typing-indicator';
+                chatbotMessages.appendChild(indicator);
+                isTyping = true;
+                scrollToBottom();
+            }
+
+            // Oculta el indicador de "escribiendo..."
+            function hideTypingIndicator() {
+                const indicator = document.getElementById('typing-indicator');
+                if (indicator) {
+                    indicator.remove();
+                }
+                isTyping = false;
+            }
+            
+            // Envía un mensaje a la API de Gemini
+            async function sendMessageToGemini(userPrompt) {
+                // Agregar el mensaje del usuario al historial y renderizarlo
+                renderMessage(userPrompt, 'user');
+                chatHistory.push({ role: "user", parts: [{ text: userPrompt }] });
+
+                showTypingIndicator();
+
+                const systemInstruction = "Eres un asistente virtual de servicio al cliente llamado 'RoboAyuda' para la tienda de electrónica 'El Mundo de la Electrónica'. Tu propósito es guiar al cliente a través de opciones de soporte, ayudar con preguntas sobre productos y solucionar problemas comunes. Mantén tus respuestas concisas y amigables. No intentes vender productos, solo ofrece soporte. Proporciona siempre el menú de opciones al final de la respuesta, a menos que la conversación termine.";
+                
+                const payload = {
+                    contents: chatHistory,
+                    systemInstruction: {
+                        parts: [{ text: systemInstruction }]
+                    }
+                };
+
+                let response;
+                try {
+                    response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const botMessage = result?.candidates?.[0]?.content?.parts?.[0]?.text || "Lo siento, no pude procesar tu solicitud. ¿En qué más puedo ayudarte?";
+                    
+                    hideTypingIndicator();
+                    renderMessage(botMessage, 'bot');
+                    chatHistory.push({ role: "model", parts: [{ text: botMessage }] });
+
+                } catch (error) {
+                    console.error("Error al comunicarse con la API de Gemini:", error);
+                    hideTypingIndicator();
+                    renderMessage("Lo siento, hubo un problema técnico. Por favor, inténtalo de nuevo más tarde.", 'bot');
+                }
+            }
+            
+            // Renderiza las opciones iniciales del chatbot
+            function renderInitialOptions() {
+                const optionsHTML = `
+                    <p class="text-gray-600 mb-2">Por favor, selecciona una opción:</p>
+                    <div id="initial-options" class="flex flex-col gap-2">
+                        <button data-topic="pedido">Consultar sobre un pedido</button>
+                        <button data-topic="producto">Información de un producto</button>
+                        <button data-topic="soporte">Soporte técnico</button>
+                        <button data-topic="contacto">Hablar con un agente</button>
+                    </div>
+                `;
+                const messageElement = document.createElement('div');
+                messageElement.className = 'message bot';
+                messageElement.innerHTML = optionsHTML;
+                chatbotMessages.appendChild(messageElement);
+                
+                // Agrega los event listeners a los botones de opciones
+                document.getElementById('initial-options').addEventListener('click', (e) => {
+                    if (e.target.tagName === 'BUTTON') {
+                        const topic = e.target.dataset.topic;
+                        const userChoiceText = e.target.textContent;
+                        let prompt = "";
+                        
+                        switch(topic) {
+                            case "pedido":
+                                prompt = "Quiero consultar sobre un pedido. ¿Cuál es el estado de mi pedido?";
+                                break;
+                            case "producto":
+                                prompt = "Quiero información sobre un producto. ¿Me puedes dar más detalles sobre un producto?";
+                                break;
+                            case "soporte":
+                                prompt = "Necesito soporte técnico. ¿Me puedes ayudar a solucionar un problema?";
+                                break;
+                            case "contacto":
+                                prompt = "Quiero hablar con un agente. ¿Puedo ser transferido a un agente de servicio al cliente?";
+                                break;
+                        }
+                        sendMessageToGemini(userChoiceText); // Envía la opción como mensaje de usuario
+                        setTimeout(() => sendMessageToGemini(prompt), 500); // Envía el prompt real para la respuesta del bot
+                    }
+                });
+            }
+
+            // Inicializa el chatbot
+            function initChatbot() {
+                renderMessage("¡Hola! Soy RoboAyuda, tu asistente virtual. ¿En qué puedo ayudarte hoy?", 'bot');
+                renderInitialOptions();
+            }
+
+            // Event listeners del chatbot
+            chatbotButton.addEventListener('click', toggleChatbot);
+            closeChatbotButton.addEventListener('click', toggleChatbot);
+            
+            // Envía el mensaje cuando se hace clic en el botón de enviar
+            chatbotSendButton.addEventListener('click', () => {
+                const message = chatbotInput.value.trim();
+                if (message) {
+                    sendMessageToGemini(message);
+                    chatbotInput.value = ''; // Limpia el input
+                }
+            });
+
+            // Envía el mensaje cuando se presiona 'Enter' en el input
+            chatbotInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    chatbotSendButton.click();
+                }
+            });
+
+            // --- INICIALIZACIÓN GENERAL DE LA PÁGINA ---
+            renderFilters();
+            renderProducts();
+            renderComments();
+            initChatbot(); // Inicializa el chatbot al cargar la página
+        });
+    </script>
+</body>
+</html>
